@@ -24,15 +24,22 @@
             pname = "dirac-cli";
             version = "0.4.0";
 
-            src = ./vendor/dirac-cli-0.4.0-with-lock.tgz;
+            # Pull the published source directly from the npm registry.
+            src = pkgs.fetchurl {
+              url = "https://registry.npmjs.org/dirac-cli/-/dirac-cli-0.4.0.tgz";
+              hash = "sha256-sZ2LeAWg5XRkwQVrsH28ma9LqEeNkQL+ncdAUyE8kqY=";
+            };
+
+            # Overlay the vendored lockfile so the dependency resolution
+            # is reproducible regardless of what ships inside the registry tarball.
+            postPatch = ''
+              cp ${./vendor/package-lock.json} package-lock.json
+              sed -i '/"man": *".\/man\/dirac\.1"/d' package.json
+            '';
 
             npmDepsHash = "sha256-APnLcejSWQB/dcMumXn17P4lm8I4Uwtx97JJKlDXtIU=";
 
             dontNpmBuild = true;
-
-            postPatch = ''
-              sed -i '/"man": *".\/man\/dirac\.1"/d' package.json
-            '';
 
             nativeBuildInputs = with pkgs; [
               python3
